@@ -246,7 +246,7 @@ const number=document.createElement("span");
 number.textContent=item.qty;
 const plus=document.createElement("button");
 plus.textContent="+";
-plus.onclick=()=>changeQty(item.id,1);
+plus.onclick=()=>changeQty(item.key||item.id,1);
 qty.append(minus,number,plus);
 info.appendChild(qty);
 row.appendChild(info);
