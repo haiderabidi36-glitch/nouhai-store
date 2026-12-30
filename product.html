@@ -48,11 +48,15 @@ button{cursor:pointer}
 <p class="description" id="description"></p>
 
 <label>SELECT SIZE</label>
-<select id="size"><option value="">Choose your size</option></select>
+<div class="selector">
+<label>SELECT SIZE</label>
+<div id="size-options" class="options"></div>
+</div>
 
+<div class="selector">
 <label>SELECT COLOR</label>
-<select id="color"><option value="">Choose your color</option></select>
-
+<div id="color-options" class="options"></div>
+</div>
 <label>QUANTITY</label>
 <input id="quantity" type="number" min="1" value="1">
 
