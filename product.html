@@ -29,6 +29,40 @@ button{cursor:pointer}
 .add:hover{background:#b2945c}
 .message{margin-top:15px;color:#927548;font-size:13px}
 @media(max-width:700px){.product{grid-template-columns:1fr;gap:30px}.photo img{height:420px}h1{font-size:32px}main{margin:35px auto}}
+.options {
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.options button {
+min-width:45px;
+padding:12px 16px;
+border:1px solid #ccc;
+background:transparent;
+color:#111;
+transition:all .35s ease;
+}
+
+.options button:hover,
+.options button.selected {
+background:#090909;
+color:#fff;
+border-color:#090909;
+}
+
+.color-option {
+width:35px;
+height:35px;
+min-width:35px !important;
+padding:0 !important;
+border-radius:50%;
+}
+
+.color-option.selected {
+outline:2px solid #111;
+outline-offset:4px;
+}
 </style>
 </head>
 <body>
