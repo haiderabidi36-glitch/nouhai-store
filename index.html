@@ -223,6 +223,7 @@ box.innerHTML="";
 if(!cart.length){
 box.innerHTML='<p style="text-align:center;padding:35px;color:#777">YOUR BAG IS EMPTY.</p>';
 return;
+localStorage.setItem("nouhai_bag",JSON.stringify(cart));
 }
 cart.forEach(item=>{
 const row=document.createElement("div");
