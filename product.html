@@ -160,11 +160,28 @@ b.classList.remove("selected");
 });
 
 button.classList.add("selected");
-
 if(id==="size"){
   selectedSize=value;
 }else{
   selectedColor=value;
+
+  const photo=document.getElementById("photo");
+
+  if(value.trim().toLowerCase()==="white"){
+    photo.src="https://piyepsfvccdpjksjukod.supabase.co/storage/v1/object/public/products/hoodie-white.png";
+  }else if(value.trim().toLowerCase()==="black"){
+    photo.src=product.image_url;
+  }
+}
+
+  const photo=document.getElementById("photo");
+
+  if(value.trim().toLowerCase()==="white"){
+    photo.src="https://piyepsfvccdpjksjukod.supabase.co/storage/v1/object/public/products/hoodie-white.png";
+  }else if(value.trim().toLowerCase()==="black"){
+    photo.src=product.image_url;
+  }
+}
 
   const photo=document.getElementById("photo");
 
