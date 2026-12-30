@@ -182,7 +182,10 @@ details.textContent="Sizes: "+(p.sizes||[]).join(" / ")+" | Colors: "+(p.colors|
 card.appendChild(details);
 const add=document.createElement("button");
 add.className="add";
-add.textContent="ADD TO BAG";
+add.textContent="VIEW PRODUCT";
+add.onclick=()=>{
+  window.location.href="product.html?id="+encodeURIComponent(p.id);
+};
 add.onclick=()=>addToCart(p.id);
 card.appendChild(add);
 grid.appendChild(card);
