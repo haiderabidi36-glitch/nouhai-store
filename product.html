@@ -160,11 +160,8 @@ b.classList.remove("selected");
 });
 
 button.classList.add("selected");
-if(id==="size"){
-  selectedSize=value;
-}else{
-  selectedColor=value;
-
+if(id==="size") selectedSize=value;
+else selectedColor=value;
   const photo=document.getElementById("photo");
 
   if(value.trim().toLowerCase()==="white"){
