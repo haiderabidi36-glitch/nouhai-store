@@ -154,39 +154,47 @@ button.title=value;
 button.style.background=value.toLowerCase();
 }
 
+function fillOptions(id,values){
+
+const container=document.getElementById(
+id==="size"?"size-options":"color-options"
+);
+
+container.innerHTML="";
+
+(values||[]).forEach(value=>{
+
+const button=document.createElement("button");
+button.type="button";
+
+if(id==="size"){
+button.textContent=value;
+}else{
+button.className="color-option";
+button.title=value;
+button.style.background=value.toLowerCase();
+}
+
 button.onclick=()=>{
+
 container.querySelectorAll("button").forEach(b=>{
 b.classList.remove("selected");
 });
 
 button.classList.add("selected");
-if(id==="size") selectedSize=value;
-else selectedColor=value;
-  const photo=document.getElementById("photo");
 
-  if(value.trim().toLowerCase()==="white"){
-    photo.src="https://piyepsfvccdpjksjukod.supabase.co/storage/v1/object/public/products/hoodie-white.png";
-  }else if(value.trim().toLowerCase()==="black"){
-    photo.src=product.image_url;
-  }
+if(id==="size"){
+selectedSize=value;
+}else{
+selectedColor=value;
 }
 
-  const photo=document.getElementById("photo");
+};
 
-  if(value.trim().toLowerCase()==="white"){
-    photo.src="https://piyepsfvccdpjksjukod.supabase.co/storage/v1/object/public/products/hoodie-white.png";
-  }else if(value.trim().toLowerCase()==="black"){
-    photo.src=product.image_url;
-  }
-}
+container.appendChild(button);
 
-  const photo=document.getElementById("photo");
+});
 
-  if(value.toLowerCase()==="white"){
-    photo.src="https://piyepsfvccdpjksjukod.supabase.co/storage/v1/object/public/products/hoodie-white.png";
-  }else{
-    photo.src=product.image_url;
-  }
 }
 
 container.appendChild(button);
