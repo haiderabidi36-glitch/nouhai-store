@@ -241,7 +241,7 @@ const qty=document.createElement("div");
 qty.className="qty";
 const minus=document.createElement("button");
 minus.textContent="-";
-minus.onclick=()=>changeQty(item.id,-1);
+minus.onclick=()=>changeQty(item.key||item.id,-1);
 const number=document.createElement("span");
 number.textContent=item.qty;
 const plus=document.createElement("button");
