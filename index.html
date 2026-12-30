@@ -4,123 +4,262 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>NOUHAI | Luxury Fashion</title>
+<title>NOUHAI — Modern Essentials</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#080808;color:#f5f0e6;font-family:Arial,sans-serif}
-header{padding:24px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29251d}
-.logo{font-size:30px;letter-spacing:7px;color:#d6b46a;font-weight:bold}
-nav a{color:#eee;text-decoration:none;margin-left:25px;font-size:13px}
-.hero{min-height:490px;padding:110px 8%;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(90deg,#080808 15%,#080808bb),url('https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600') center/cover}
-.hero small{color:#d6b46a;letter-spacing:4px}
-.hero h1{font-size:clamp(42px,8vw,85px);margin:20px 0;max-width:700px}
-.hero p{color:#bbb;line-height:1.8;max-width:440px}
-.gold{color:#d6b46a}
-.btn{display:inline-block;background:#d6b46a;color:#080808;padding:15px 28px;text-decoration:none;font-weight:bold;margin-top:28px;width:max-content}
-section{padding:75px 7%}
-.heading{text-align:center;margin-bottom:40px}
-.heading small{color:#d6b46a;letter-spacing:4px}
-.heading h2{font-size:35px;margin-top:12px}
-#product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px}
-.product{background:#121212;border:1px solid #29251d;padding-bottom:20px}
-.product img{width:100%;height:290px;object-fit:cover;background:#222}
-.product h3{padding:16px 15px 7px}
-.product p{padding:0 15px;color:#d6b46a}
-.product .details{color:#aaa;font-size:12px;margin-top:8px;line-height:1.7}
-.status{text-align:center;color:#aaa;padding:25px}
-footer{text-align:center;padding:35px;border-top:1px solid #29251d;color:#aaa}
-footer strong{color:#d6b46a;letter-spacing:5px}
-@media(max-width:600px){header{padding:20px 5%}nav a{margin-left:10px;font-size:11px}.hero{padding:80px 6%}}
+:root{--black:#090909;--cream:#f1eee7;--gold:#c5a46a}
+body{background:var(--cream);color:var(--black);font-family:Arial,sans-serif}
+a{color:inherit;text-decoration:none}
+header{height:78px;background:#090909;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 6%;position:sticky;top:0;z-index:10}
+.logo{font-size:30px;letter-spacing:9px;font-weight:700;color:#e1c28a}
+nav{display:flex;gap:28px;font-size:11px;letter-spacing:2px}
+.cart-button{border:1px solid #c5a46a;padding:12px 17px;color:#e1c28a;background:none;cursor:pointer;letter-spacing:1px}
+.hero{height:580px;background:linear-gradient(90deg,#000b,#0002),url('https://images.unsplash.com/photo-1523398002811-999ca8dec234?w=1800') center/cover;display:flex;flex-direction:column;justify-content:center;padding:8%;color:white}
+.hero small{letter-spacing:5px;color:#e1c28a}
+.hero h1{font-size:clamp(48px,9vw,100px);letter-spacing:-4px;margin:20px 0;line-height:.95}
+.hero p{font-size:14px;color:#ddd;letter-spacing:1px;line-height:1.8}
+.hero a{margin-top:30px;border:1px solid #d5b879;padding:16px 28px;width:max-content;color:white;font-size:11px;letter-spacing:3px}
+.categories{display:flex;justify-content:center;gap:35px;padding:35px 15px;border-bottom:1px solid #ddd;flex-wrap:wrap}
+.categories a{font-size:11px;letter-spacing:2px}
+.collection{padding:85px 6%}
+.section-top{display:flex;justify-content:space-between;align-items:end;margin-bottom:35px}
+.section-top small{letter-spacing:4px;color:#9b8051}
+.section-top h2{font-size:38px;font-weight:500;margin-top:10px}
+#product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.product{background:white;padding-bottom:20px;position:relative}
+.product img{width:100%;height:390px;object-fit:cover;background:#ddd;display:block}
+.product h3{font-size:14px;font-weight:500;padding:18px 16px 8px;letter-spacing:1px}
+.price{padding:0 16px;color:#927548;font-size:14px}
+.details{padding:9px 16px;color:#777;font-size:11px;line-height:1.7}
+.add{margin:12px 16px 0;width:calc(100% - 32px);padding:13px;background:#090909;color:white;border:0;cursor:pointer;font-size:10px;letter-spacing:2px}
+.add:hover{background:#b2945c}
+.status{grid-column:1/-1;text-align:center;padding:45px;color:#777}
+.about{background:#111;color:white;padding:85px 8%;text-align:center}
+.about small{letter-spacing:4px;color:#d1b477}
+.about h2{font-size:35px;margin:18px}
+.about p{max-width:600px;margin:auto;color:#aaa;line-height:2;font-size:14px}
+footer{background:#080808;color:#aaa;text-align:center;padding:40px}
+footer strong{font-size:25px;letter-spacing:8px;color:#d4b77e}
+footer p{font-size:11px;margin-top:15px}
+.overlay{position:fixed;inset:0;background:#0008;z-index:19;display:none}
+.drawer{position:fixed;right:-450px;top:0;width:min(420px,100%);height:100vh;background:#f5f1e9;z-index:20;padding:28px;transition:.3s;overflow:auto}
+.drawer.open{right:0}
+.overlay.open{display:block}
+.drawer-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #ccc;padding-bottom:20px}
+.drawer-head h2{letter-spacing:3px}
+.close{border:0;background:none;font-size:28px;cursor:pointer}
+#cart-items{padding:20px 0}
+.cart-item{display:flex;gap:14px;border-bottom:1px solid #ddd;padding:15px 0}
+.cart-item img{width:75px;height:90px;object-fit:cover}
+.cart-item h4{font-size:13px;margin:5px 0}
+.cart-item p{font-size:12px;color:#927548}
+.qty{display:flex;gap:12px;align-items:center;margin-top:12px}
+.qty button{width:27px;height:27px;border:1px solid #aaa;background:none;cursor:pointer}
+.total{display:flex;justify-content:space-between;border-top:1px solid #aaa;padding-top:20px;font-weight:bold}
+.checkout{width:100%;padding:16px;background:#090909;color:white;border:0;margin-top:20px;letter-spacing:2px;cursor:pointer}
+.note{font-size:11px;color:#777;margin-top:12px;line-height:1.6}
+@media(max-width:800px){
+#product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.product img{height:300px}
+.hero{height:480px}
+}
+@media(max-width:520px){
+header{padding:0 4%;height:68px}
+.logo{font-size:23px;letter-spacing:5px}
+nav{gap:12px}
+nav a{font-size:9px}
+.collection{padding:55px 4%}
+#product-grid{gap:10px}
+.product img{height:230px}
+.product h3{font-size:12px;padding:12px 9px 7px}
+.price,.details{padding-left:9px}
+.add{margin-left:9px;width:calc(100% - 18px);padding:11px;font-size:9px}
+.hero h1{letter-spacing:-2px}
+}
 </style>
 </head>
 <body>
 <header>
-<div class="logo">NOUHAI</div>
-<nav><a href="#home">HOME</a><a href="#collection">COLLECTION</a></nav>
+<a href="#" class="logo">NOUHAI</a>
+<nav>
+<a href="#home">HOME</a>
+<a href="#collection">SHOP</a>
+<a href="#about">ABOUT</a>
+</nav>
+<button class="cart-button" onclick="openCart()">BAG (<span id="cart-count">0</span>)</button>
 </header>
 
 <main>
-<div class="hero" id="home">
-<small>THE NEW STANDARD</small>
-<h1>STYLE IS<br><span class="gold">YOUR IDENTITY.</span></h1>
-<p>Discover a new expression of modern fashion. Designed for those who value simplicity, quality and distinction.</p>
-<a class="btn" href="#collection">EXPLORE COLLECTION</a>
+<section class="hero" id="home">
+<small>NEW SEASON / NEW IDENTITY</small>
+<h1>LESS.<br>BETTER.<br>STYLE.</h1>
+<p>Modern essentials. Everyday confidence.<br>Discover the NOUHAI collection.</p>
+<a href="#collection">DISCOVER COLLECTION</a>
+</section>
+
+<div class="categories">
+<a href="#collection">ALL PRODUCTS</a>
+<a href="#collection">HOODIES</a>
+<a href="#collection">T-SHIRTS</a>
+<a href="#collection">ACCESSORIES</a>
 </div>
 
-<section id="collection">
-<div class="heading">
-<small>CURATED FOR YOU</small>
-<h2>OUR <span class="gold">COLLECTION</span></h2>
+<section class="collection" id="collection">
+<div class="section-top">
+<div><small>THE NOUHAI EDIT</small><h2>NEW COLLECTION</h2></div>
+<span style="font-size:11px;color:#777">MODERN ESSENTIALS</span>
 </div>
-<div id="product-grid">
-<p class="status">Loading collection...</p>
-</div>
+<div id="product-grid"><p class="status">Loading collection...</p></div>
+</section>
+
+<section class="about" id="about">
+<small>OUR PHILOSOPHY</small>
+<h2>THE ART OF SIMPLICITY.</h2>
+<p>NOUHAI is built around modern essentials, clean design and everyday style. Simple pieces. Strong identity. A new way to express yourself.</p>
 </section>
 </main>
 
 <footer>
 <strong>NOUHAI</strong>
-<p style="margin-top:15px">The new standard of style.</p>
-<p style="margin-top:10px">© 2026 NOUHAI. All rights reserved.</p>
+<p>THE NEW STANDARD OF EVERYDAY STYLE.</p>
+<p>© 2026 NOUHAI. ALL RIGHTS RESERVED.</p>
 </footer>
 
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<aside class="drawer" id="drawer">
+<div class="drawer-head"><h2>YOUR BAG</h2><button class="close" onclick="closeCart()">×</button></div>
+<div id="cart-items"></div>
+<div class="total"><span>TOTAL</span><span id="cart-total">0.00 TND</span></div>
+<button class="checkout" onclick="checkout()">CONTINUE</button>
+<p class="note">Your order details will be prepared for confirmation. No payment is processed on this demo store.</p>
+</aside>
+
 <script>
-const shopDB = window.supabase.createClient(
+const shopDB=window.supabase.createClient(
 "https://piyepsfvccdpjksjukod.supabase.co",
 "sb_publishable_tZTovMymYF5ZfOu4Y5A0PA_sDh9Ac1C"
 );
 
+let products=[];
+let cart=[];
+
 async function displayProducts(){
 const grid=document.getElementById("product-grid");
-grid.innerHTML='<p class="status">Loading collection...</p>';
-
-const {data,error}=await shopDB
-.from("products")
+const {data,error}=await shopDB.from("products")
 .select("id,name,description,price,sizes,colors,image_url,category,stock")
 .eq("is_active",true)
 .order("created_at",{ascending:false});
 
 if(error){
-grid.innerHTML='<p class="status">Unable to load products. Please try again later.</p>';
 console.error(error);
+grid.innerHTML='<p class="status">Unable to load products. Please try again.</p>';
 return;
 }
-
-if(!data || data.length===0){
-grid.innerHTML='<p class="status">New collection coming soon.</p>';
+products=data||[];
+if(!products.length){
+grid.innerHTML='<p class="status">NEW COLLECTION COMING SOON.</p>';
 return;
 }
-
 grid.innerHTML="";
-data.forEach(product=>{
+products.forEach(p=>{
 const card=document.createElement("article");
 card.className="product";
-
 const img=document.createElement("img");
-img.src=product.image_url || "https://placehold.co/500x600/151515/d6b46a?text=NOUHAI";
-img.alt=product.name || "NOUHAI product";
+img.src=p.image_url||"https://placehold.co/500x600/151515/c5a46a?text=NOUHAI";
+img.alt=p.name;
 card.appendChild(img);
-
 const name=document.createElement("h3");
-name.textContent=product.name || "Product";
+name.textContent=p.name;
 card.appendChild(name);
-
 const price=document.createElement("p");
-price.textContent=Number(product.price || 0).toFixed(2)+" TND";
+price.className="price";
+price.textContent=Number(p.price||0).toFixed(2)+" TND";
 card.appendChild(price);
-
 const details=document.createElement("p");
 details.className="details";
-details.textContent=
-"Sizes: "+(product.sizes || []).join(" / ")+
-" | Colors: "+(product.colors || []).join(" / ");
+details.textContent="Sizes: "+(p.sizes||[]).join(" / ")+" | Colors: "+(p.colors||[]).join(" / ");
 card.appendChild(details);
-
+const add=document.createElement("button");
+add.className="add";
+add.textContent="ADD TO BAG";
+add.onclick=()=>addToCart(p.id);
+card.appendChild(add);
 grid.appendChild(card);
 });
 }
 
+function addToCart(id){
+const p=products.find(x=>x.id===id);
+if(!p)return;
+const existing=cart.find(x=>x.id===id);
+if(existing)existing.qty++;
+else cart.push({...p,qty:1});
+renderCart();
+}
+
+function changeQty(id,change){
+const item=cart.find(x=>x.id===id);
+if(!item)return;
+item.qty+=change;
+if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+renderCart();
+}
+
+function renderCart(){
+document.getElementById("cart-count").textContent=cart.reduce((s,x)=>s+x.qty,0);
+document.getElementById("cart-total").textContent=cart.reduce((s,x)=>s+Number(x.price||0)*x.qty,0).toFixed(2)+" TND";
+const box=document.getElementById("cart-items");
+box.innerHTML="";
+if(!cart.length){
+box.innerHTML='<p style="text-align:center;padding:35px;color:#777">YOUR BAG IS EMPTY.</p>';
+return;
+}
+cart.forEach(item=>{
+const row=document.createElement("div");
+row.className="cart-item";
+const img=document.createElement("img");
+img.src=item.image_url||"https://placehold.co/100";
+row.appendChild(img);
+const info=document.createElement("div");
+const name=document.createElement("h4");
+name.textContent=item.name;
+info.appendChild(name);
+const price=document.createElement("p");
+price.textContent=Number(item.price||0).toFixed(2)+" TND";
+info.appendChild(price);
+const qty=document.createElement("div");
+qty.className="qty";
+const minus=document.createElement("button");
+minus.textContent="-";
+minus.onclick=()=>changeQty(item.id,-1);
+const number=document.createElement("span");
+number.textContent=item.qty;
+const plus=document.createElement("button");
+plus.textContent="+";
+plus.onclick=()=>changeQty(item.id,1);
+qty.append(minus,number,plus);
+info.appendChild(qty);
+row.appendChild(info);
+box.appendChild(row);
+});
+}
+
+function openCart(){
+document.getElementById("drawer").classList.add("open");
+document.getElementById("overlay").classList.add("open");
+}
+function closeCart(){
+document.getElementById("drawer").classList.remove("open");
+document.getElementById("overlay").classList.remove("open");
+}
+function checkout(){
+if(!cart.length){
+alert("Your bag is empty.");
+return;
+}
+alert("Shopping bag ready. Online order confirmation and payment are not connected yet.");
+}
 displayProducts();
 </script>
 </body>
