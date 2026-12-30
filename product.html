@@ -161,9 +161,19 @@ b.classList.remove("selected");
 
 button.classList.add("selected");
 
-if(id==="size") selectedSize=value;
-else selectedColor=value;
-};
+if(id==="size"){
+  selectedSize=value;
+}else{
+  selectedColor=value;
+
+  const photo=document.getElementById("photo");
+
+  if(value.toLowerCase()==="white"){
+    photo.src="https://piyepsfvccdpjksjukod.supabase.co/storage/v1/object/public/products/hoodie-white.png";
+  }else{
+    photo.src=product.image_url;
+  }
+}
 
 container.appendChild(button);
 });
