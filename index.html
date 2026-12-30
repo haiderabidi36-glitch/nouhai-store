@@ -261,5 +261,108 @@ language.addEventListener('change', function(){
 });
 </script>
 
+<section id="shop-products">
+  <h2>OUR COLLECTION</h2>
+  <div id="product-grid">Loading products...</div>
+</section>
+
+<style>
+#shop-products {
+  padding: 60px 5%;
+  color: white;
+  background: #090909;
+}
+#shop-products h2 {
+  text-align: center;
+  letter-spacing: 4px;
+  color: #d6b36a;
+  margin-bottom: 35px;
+}
+#product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 24px;
+}
+.shop-item {
+  background: #151515;
+  padding: 14px;
+  border: 1px solid #333;
+}
+.shop-item img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+}
+.shop-item h3 { color: white; }
+.shop-price { color: #d6b36a; font-weight: bold; }
+.shop-sizes { color: #bbb; font-size: 13px; }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const shopDB = window.supabase.createClient(
+  "https://piyepsfvccdpjksjukod.supabase.co",
+  "sb_publishable_tZTovMymYF5ZfOu4Y5A0PA_sDh9Ac1C"
+);
+
+async function displayProducts() {
+  const grid = document.getElementById("product-grid");
+
+  const { data, error } = await shopDB
+    .from("products")
+    .select("id,name,description,price,sizes,colors,image_url,category")
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    grid.textContent = "Unable to load products.";
+    console.error(error);
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    grid.textContent = "New collection coming soon.";
+    return;
+  }
+
+  grid.replaceChildren();
+
+  data.forEach(product => {
+    const card = document.createElement("article");
+    card.className = "shop-item";
+
+    if (product.image_url) {
+      const img = document.createElement("img");
+      img.src = product.image_url;
+      img.alt = product.name;
+      card.appendChild(img);
+    }
+
+    const name = document.createElement("h3");
+    name.textContent = product.name;
+    card.appendChild(name);
+
+    const price = document.createElement("p");
+    price.className = "shop-price";
+    price.textContent = Number(product.price).toFixed(2) + " TND";
+    card.appendChild(price);
+
+    const sizes = document.createElement("p");
+    sizes.className = "shop-sizes";
+    sizes.textContent = "Sizes: " + (product.sizes || []).join(" / ");
+    card.appendChild(sizes);
+
+    const colors = document.createElement("p");
+    colors.className = "shop-sizes";
+    colors.textContent = "Colors: " + (product.colors || []).join(" / ");
+    card.appendChild(colors);
+
+    grid.appendChild(card);
+  });
+}
+
+displayProducts();
+</script>
+
 </body>
 </html>
