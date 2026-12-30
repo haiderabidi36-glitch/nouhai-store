@@ -132,20 +132,47 @@ fillOptions("size",product.sizes);
 fillOptions("color",product.colors);
 }
 
+let selectedSize="";
+let selectedColor="";
+
 function fillOptions(id,values){
-const select=document.getElementById(id);
+const container=document.getElementById(
+id==="size"?"size-options":"color-options"
+);
+
+container.innerHTML="";
+
 (values||[]).forEach(value=>{
-const option=document.createElement("option");
-option.value=value;
-option.textContent=value;
-select.appendChild(option);
+const button=document.createElement("button");
+button.type="button";
+
+if(id==="size"){
+button.textContent=value;
+}else{
+button.className="color-option";
+button.title=value;
+button.style.background=value.toLowerCase();
+}
+
+button.onclick=()=>{
+container.querySelectorAll("button").forEach(b=>{
+b.classList.remove("selected");
+});
+
+button.classList.add("selected");
+
+if(id==="size") selectedSize=value;
+else selectedColor=value;
+};
+
+container.appendChild(button);
 });
 }
 
 function addToBag(){
 if(!product)return;
-const size=document.getElementById("size").value;
-const color=document.getElementById("color").value;
+const size=selectedSize;
+const color=selectedColor;
 const qty=Math.max(1,Number(document.getElementById("quantity").value)||1);
 
 if((product.sizes||[]).length&&!size){
