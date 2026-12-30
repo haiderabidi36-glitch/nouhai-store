@@ -273,11 +273,12 @@ function showMessage(message){
   getElement("message").textContent = message;
 }
 
+function colorParts(v){const s=String(v||""),i=s.indexOf("::");return i<0?{name:s,url:""}:{name:s.slice(0,i),url:s.slice(i+2)};}
 function selectedImage(color){
-  if(String(color || "").trim().toLowerCase() === "white"){
-    return WHITE_IMAGE;
-  }
-  return product ? product.image_url : "";
+  const found=(product.colors||[]).map(colorParts).find(x=>x.name===color);
+  if(found&&found.url)return found.url;
+  if(String(color||"").trim().toLowerCase()==="white")return WHITE_IMAGE;
+  return product?product.image_url:"";
 }
 
 async function loadProduct(){
@@ -364,7 +365,8 @@ function fillOptions(type,values){
 
   if(!Array.isArray(values)) return;
 
-  values.forEach(value => {
+  values.forEach(rawValue => {
+    const value=type==="color"?colorParts(rawValue).name:rawValue;
 
     const button = document.createElement("button");
 
@@ -378,7 +380,8 @@ function fillOptions(type,values){
 
       button.className = "color-option";
       button.title = value;
-      button.style.backgroundColor = value;
+      const swatches={black:"#111",white:"#fff",beige:"#d8c3a5",blue:"#2455a4",navy:"#17243d",red:"#c52b35",green:"#26834a",olive:"#78804a",brown:"#795548",grey:"#888",gray:"#888",pink:"#e8a1b5",purple:"#7446a8",yellow:"#f0d34f",orange:"#e88732"};
+      button.style.backgroundColor = swatches[String(value).toLowerCase()]||value;
 
       if(String(value).toLowerCase() === "white"){
         button.style.border = "1px solid #aaa";
