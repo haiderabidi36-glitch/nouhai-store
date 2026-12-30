@@ -103,6 +103,8 @@ nav a{font-size:9px}
 .categories a:hover::after {
   width: 100%;
 }
+
+.order-form{display:none;position:fixed;inset:0;z-index:30;background:#0009;align-items:center;justify-content:center;padding:16px}.order-box{background:#f5f1e9;color:#111;width:min(480px,100%);max-height:90vh;overflow:auto;padding:25px}.order-box h2{letter-spacing:2px;margin-bottom:12px}.order-box input,.order-box textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ccc;background:white;color:#111}.order-box button{width:100%;padding:15px;margin-top:10px;background:#090909;color:white;border:0;cursor:pointer}.order-box .cancel{background:#777}
 </style>
 </head>
 <body>
@@ -160,6 +162,7 @@ nav a{font-size:9px}
 <button class="checkout" onclick="checkout()">CONTINUE</button>
 <p class="note">Your order details will be prepared for confirmation. No payment is processed on this demo store.</p>
 </aside>
+<div class="order-form" id="orderForm"><div class="order-box"><h2>ORDER DETAILS</h2><p class="note">Cash on delivery — your order will be reviewed before confirmation.</p><input id="customerName" placeholder="Full name"><input id="customerPhone" placeholder="Phone number" type="tel"><input id="customerEmail" placeholder="Email address" type="email"><input id="customerCity" placeholder="City"><textarea id="customerAddress" placeholder="Full delivery address"></textarea><p id="orderMessage" class="note"></p><button onclick="submitOrder()">SEND ORDER</button><button class="cancel" onclick="closeOrderForm()">CANCEL</button></div></div>
 
 <script>
 const shopDB=window.supabase.createClient(
@@ -290,11 +293,25 @@ document.getElementById("drawer").classList.remove("open");
 document.getElementById("overlay").classList.remove("open");
 }
 function checkout(){
-if(!cart.length){
-alert("Your bag is empty.");
-return;
+if(!cart.length){alert("Your bag is empty.");return;}
+document.getElementById("orderForm").style.display="flex";
 }
-alert("Shopping bag ready. Online order confirmation and payment are not connected yet.");
+function closeOrderForm(){document.getElementById("orderForm").style.display="none";}
+async function submitOrder(){
+const name=document.getElementById("customerName").value.trim();
+const phone=document.getElementById("customerPhone").value.trim();
+const email=document.getElementById("customerEmail").value.trim();
+const city=document.getElementById("customerCity").value.trim();
+const address=document.getElementById("customerAddress").value.trim();
+const msg=document.getElementById("orderMessage");
+if(!name||!phone||!email||!city||!address){msg.textContent="Please complete all fields.";return;}
+msg.textContent="Sending order...";
+const items=cart.map(x=>({id:x.id,name:x.name,price:Number(x.price),quantity:x.qty,size:x.size||null,color:x.color||null}));
+const total=cart.reduce((s,x)=>s+Number(x.price||0)*x.qty,0);
+const {data,error}=await shopDB.from("orders").insert({customer_name:name,customer_phone:phone,customer_email:email,customer_city:city,customer_address:address,items,total,payment_method:"Cash on Delivery",status:"pending"}).select("order_number").single();
+if(error){console.error(error);msg.textContent="Could not send order. Please try again.";return;}
+cart=[];localStorage.removeItem("nouhai_bag");renderCart();closeOrderForm();closeCart();
+alert("ORDER RECEIVED. WAIT FOR CONFIRMATION AND CALL.");
 }
 displayProducts();
 </script>
