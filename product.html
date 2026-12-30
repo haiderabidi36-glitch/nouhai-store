@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOUHAI — Product</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f1eee7;color:#111;font-family:Arial,sans-serif}
+header{background:#090909;color:#e1c28a;padding:23px 6%;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;letter-spacing:8px;font-weight:bold}
+header a{color:#e1c28a;text-decoration:none}
+main{max-width:1100px;margin:65px auto;padding:0 22px}
+.back{color:#927548;text-decoration:none;font-size:12px;letter-spacing:2px}
+.product{display:grid;grid-template-columns:1.1fr 1fr;gap:65px;margin-top:30px;align-items:center}
+.photo{background:#e5e1d9;overflow:hidden}
+.photo img{width:100%;height:600px;object-fit:cover;display:block;transition:.6s}
+.photo img:hover{transform:scale(1.04)}
+.info small{color:#a48650;letter-spacing:4px}
+h1{font-size:42px;font-weight:500;margin:18px 0}
+.price{font-size:21px;color:#927548;margin-bottom:25px}
+.description{color:#666;line-height:1.9;font-size:14px;margin-bottom:25px}
+label{display:block;font-size:11px;letter-spacing:2px;margin:20px 0 10px}
+select,input{padding:13px;border:1px solid #ccc;background:transparent;width:100%;font-size:14px}
+button{cursor:pointer}
+.add{width:100%;padding:17px;background:#090909;color:white;border:0;margin-top:25px;letter-spacing:3px;transition:.3s}
+.add:hover{background:#b2945c}
+.message{margin-top:15px;color:#927548;font-size:13px}
+@media(max-width:700px){.product{grid-template-columns:1fr;gap:30px}.photo img{height:420px}h1{font-size:32px}main{margin:35px auto}}
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="index.html">NOUHAI</a>
+<a href="index.html">BACK TO SHOP</a>
+</header>
+
+<main>
+<a class="back" href="index.html">← BACK TO COLLECTION</a>
+<div class="product">
+<div class="photo"><img id="photo" src="https://placehold.co/700x850?text=NOUHAI" alt="Product"></div>
+<div class="info">
+<small>NOUHAI COLLECTION</small>
+<h1 id="name">Loading...</h1>
+<div class="price" id="price"></div>
+<p class="description" id="description"></p>
+
+<label>SELECT SIZE</label>
+<select id="size"><option value="">Choose your size</option></select>
+
+<label>SELECT COLOR</label>
+<select id="color"><option value="">Choose your color</option></select>
+
+<label>QUANTITY</label>
+<input id="quantity" type="number" min="1" value="1">
+
+<button class="add" onclick="addToBag()">ADD TO BAG</button>
+<p class="message" id="message"></p>
+</div>
+</div>
+</main>
+
+<script>
+const db=window.supabase.createClient(
+"https://piyepsfvccdpjksjukod.supabase.co",
+"sb_publishable_tZTovMymYF5ZfOu4Y5A0PA_sDh9Ac1C"
+);
+
+let product=null;
+
+async function loadProduct(){
+const id=new URLSearchParams(location.search).get("id");
+if(!id){document.getElementById("name").textContent="Product not found";return;}
+
+const {data,error}=await db.from("products")
+.select("id,name,description,price,sizes,colors,image_url,category,stock")
+.eq("id",id).eq("is_active",true).single();
+
+if(error||!data){
+document.getElementById("name").textContent="Product not found";
+return;
+}
+
+product=data;
+document.title="NOUHAI — "+product.name;
+document.getElementById("name").textContent=product.name;
+document.getElementById("price").textContent=Number(product.price||0).toFixed(2)+" TND";
+document.getElementById("description").textContent=product.description||"A modern essential from the NOUHAI collection.";
+document.getElementById("photo").src=product.image_url||"https://placehold.co/700x850?text=NOUHAI";
+
+fillOptions("size",product.sizes);
+fillOptions("color",product.colors);
+}
+
+function fillOptions(id,values){
+const select=document.getElementById(id);
+(values||[]).forEach(value=>{
+const option=document.createElement("option");
+option.value=value;
+option.textContent=value;
+select.appendChild(option);
+});
+}
+
+function addToBag(){
+if(!product)return;
+const size=document.getElementById("size").value;
+const color=document.getElementById("color").value;
+const qty=Math.max(1,Number(document.getElementById("quantity").value)||1);
+
+if((product.sizes||[]).length&&!size){
+document.getElementById("message").textContent="Please select a size.";
+return;
+}
+if((product.colors||[]).length&&!color){
+document.getElementById("message").textContent="Please select a color.";
+return;
+}
+
+let bag=JSON.parse(localStorage.getItem("nouhai_bag")||"[]");
+const key=product.id+"-"+size+"-"+color;
+const found=bag.find(item=>item.key===key);
+
+if(found)found.qty+=qty;
+else bag.push({
+key,id:product.id,name:product.name,price:product.price,
+image_url:product.image_url,size,color,qty
+});
+
+localStorage.setItem("nouhai_bag",JSON.stringify(bag));
+document.getElementById("message").textContent="Added to your bag successfully.";
+}
+
+loadProduct();
+</script>
+</body>
+</html>
