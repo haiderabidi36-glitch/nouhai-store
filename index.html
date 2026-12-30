@@ -249,8 +249,9 @@ box.appendChild(row);
 }
 
 function openCart(){
-document.getElementById("drawer").classList.add("open");
-document.getElementById("overlay").classList.add("open");
+  renderCart();
+  document.getElementById("drawer").classList.add("open");
+  document.getElementById("overlay").classList.add("open");
 }
 function closeCart(){
 document.getElementById("drawer").classList.remove("open");
