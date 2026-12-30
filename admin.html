@@ -58,7 +58,8 @@ button.danger{background:#8b2929;color:white}
   <textarea id="description" placeholder="Product description"></textarea>
   <input id="price" type="number" min="0" step="0.01" placeholder="Price (TND)">
   <input id="sizes" placeholder="Sizes: S, M, L, XL">
-  <input id="colors" placeholder="Colors: Black, White">
+  <input id="colors" placeholder="Black, White, Beige, Blue, Red, Green" oninput="renderColorUploads()">
+  <div id="colorUploads"></div>
   <input id="category" placeholder="Category">
   <input id="stock" type="number" min="0" placeholder="Stock quantity">
   <label class="small">Product image</label>
@@ -83,6 +84,7 @@ const ADMIN_UID = "a8da58cb-ec2b-4717-a0e5-ebbf5c701a54";
 
 const el = id => document.getElementById(id);
 let currentProducts = [];
+let editingColorImages = {};
 
 function showMessage(id,message){
  el(id).textContent=message;
@@ -131,7 +133,7 @@ async function loadProducts(){
   <h3>${escapeHTML(p.name)}</h3>
   <p class="gold">${Number(p.price).toFixed(2)} TND</p>
   <p class="small">Sizes: ${escapeHTML((p.sizes||[]).join(", "))}</p>
-  <p class="small">Colors: ${escapeHTML((p.colors||[]).join(", "))}</p>
+  <p class="small">Colors: ${escapeHTML((p.colors||[]).map(v=>colorParts(v).name).join(", "))}</p>
   <p class="small">Stock: ${p.stock??0}</p>
   <div class="actions">
    <button onclick="editProduct('${p.id}')">EDIT</button>
@@ -146,6 +148,19 @@ function escapeHTML(value){
  }[c]));
 }
 
+function colorParts(v){const i=String(v).indexOf("::");return i<0?{name:String(v),url:""}:{name:String(v).slice(0,i),url:String(v).slice(i+2)};}
+function renderColorUploads(){
+ const names=el("colors").value.split(",").map(x=>x.trim()).filter(Boolean);
+ el("colorUploads").innerHTML="";
+ names.forEach((name,i)=>{
+  const wrap=document.createElement("div");wrap.style.margin="10px 0";
+  const label=document.createElement("label");label.textContent=name+" photo (optional)";
+  const file=document.createElement("input");file.type="file";file.accept="image/*";file.dataset.colorIndex=i;
+  const old=editingColorImages[name];
+  if(old){const img=document.createElement("img");img.src=old;img.style.width="65px";img.style.display="block";wrap.appendChild(img);}
+  wrap.appendChild(label);wrap.appendChild(file);el("colorUploads").appendChild(wrap);
+ });
+}
 async function saveProduct(){
  const id=el("productId").value;
  const name=el("name").value.trim();
@@ -172,12 +187,26 @@ async function saveProduct(){
   imageUrl=data.publicUrl;
  }
 
+ const colorNames=el("colors").value.split(",").map(x=>x.trim()).filter(Boolean);
+ const colorEntries=[];
+ for(let i=0;i<colorNames.length;i++){
+  const color=colorNames[i], input=el("colorUploads").querySelector('[data-color-index="'+i+'"]');
+  let url=editingColorImages[color]||"", f=input&&input.files[0];
+  if(f){
+   if(!f.type.startsWith("image/")||f.size>5*1024*1024){showMessage("msg","Each image must be under 5 MB.");return;}
+   const path=crypto.randomUUID()+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+   const up=await db.storage.from("products").upload(path,f);
+   if(up.error){showMessage("msg",up.error.message);return;}
+   url=db.storage.from("products").getPublicUrl(path).data.publicUrl;
+  }
+  colorEntries.push(color+(url?"::"+url:""));
+ }
  const product={
   name,
   description:el("description").value,
   price,
   sizes:el("sizes").value.split(",").map(x=>x.trim()).filter(Boolean),
-  colors:el("colors").value.split(",").map(x=>x.trim()).filter(Boolean),
+  colors:colorEntries,
   category:el("category").value.trim(),
   stock:Math.max(0,parseInt(el("stock").value,10)||0)
  };
@@ -206,6 +235,9 @@ function editProduct(id){
  el("colors").value=(p.colors||[]).join(", ");
  el("category").value=p.category||"";
  el("stock").value=p.stock||0;
+ editingColorImages={};
+ (p.colors||[]).forEach(v=>{const c=colorParts(v);if(c.url)editingColorImages[c.name]=c.url;});
+ renderColorUploads();
  el("formTitle").textContent="Edit Product";
  window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -219,6 +251,7 @@ async function deleteProduct(id){
 
 function resetForm(){
  ["productId","name","description","price","sizes","colors","category","stock","image"].forEach(id=>el(id).value="");
+ editingColorImages={};el("colorUploads").innerHTML="";
  el("formTitle").textContent="Add New Product";
 }
 
