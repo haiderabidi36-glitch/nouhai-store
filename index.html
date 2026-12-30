@@ -77,6 +77,32 @@ nav a{font-size:9px}
 .add{margin-left:9px;width:calc(100% - 18px);padding:11px;font-size:9px}
 .hero h1{letter-spacing:-2px}
 }
+.categories a {
+  color: #777;
+  position: relative;
+  text-decoration: none;
+  transition: color 0.7s ease;
+  padding-bottom: 7px;
+}
+
+.categories a:hover {
+  color: #000;
+}
+
+.categories a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 1px;
+  background: #000;
+  transition: width 0.7s ease;
+}
+
+.categories a:hover::after {
+  width: 100%;
+}
 </style>
 </head>
 <body>
