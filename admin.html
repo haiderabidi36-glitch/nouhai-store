@@ -69,8 +69,6 @@ button.danger{background:#8b2929;color:white}
   <p id="msg" class="small"></p>
  </div>
 
- <h2>Customer <span class="gold">Orders</span></h2>
- <div id="orders" class="card"><p class="small">Loading orders...</p></div>
  <h2>Products <span class="gold">Management</span></h2>
  <div id="products" class="grid"></div>
  <button class="secondary" onclick="logout()">LOG OUT</button>
@@ -98,7 +96,6 @@ async function checkSession(){
   el("login").style.display="none";
   el("dashboard").style.display="block";
   await loadProducts();
-  await loadOrders();
  }else{
   el("login").style.display="block";
   el("dashboard").style.display="none";
@@ -143,30 +140,6 @@ async function loadProducts(){
    <button class="danger" onclick="deleteProduct('${p.id}')">DELETE</button>
   </div>
  </div>`).join("");
-}
-
-
-async function loadOrders(){
- const box=el("orders");
- const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false});
- if(error){box.textContent="Orders error: "+error.message;return;}
- if(!data||!data.length){box.innerHTML='<p class="small">No orders yet.</p>';return;}
- box.innerHTML=data.map(o=>{
-  const items=Array.isArray(o.items)?o.items:[];
-  return '<div class="product" style="margin:12px 0"><h3 class="gold">Order #'+escapeHTML(o.order_number)+'</h3>'+
-  '<p class="small">'+escapeHTML(o.customer_name)+' · '+escapeHTML(o.customer_phone)+'</p>'+
-  '<p class="small">'+escapeHTML(o.customer_email)+'</p><p class="small">'+escapeHTML(o.customer_address)+', '+escapeHTML(o.customer_city)+'</p>'+
-  '<p class="small">'+items.map(i=>escapeHTML(i.name)+' × '+escapeHTML(i.quantity)+' ('+escapeHTML(i.size||'')+' '+escapeHTML(i.color||'')+')').join('<br>')+'</p>'+
-  '<p class="gold">'+Number(o.total).toFixed(2)+' TND · '+escapeHTML(o.status)+'</p>'+
-  (o.status==="pending"?'<button onclick="confirmOrder(\''+o.id+'\')">CONFIRM ORDER</button>':'')+
-  '</div>';
- }).join("");
-}
-async function confirmOrder(id){
- if(!confirm("Confirm this order?"))return;
- const {error}=await db.from("orders").update({status:"confirmed"}).eq("id",id);
- if(error){alert(error.message);return;}
- await loadOrders();
 }
 
 function escapeHTML(value){
