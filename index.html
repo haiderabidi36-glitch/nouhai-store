@@ -432,50 +432,66 @@ displayProducts();
 (()=>{
  const button=document.getElementById("nouhai-audio");
  if(!button)return;
- let ctx=null,timer=null,step=0,playing=false;
- const progression=[
-  [220,261.63,329.63,392],
-  [174.61,220,261.63,349.23],
-  [196,246.94,293.66,392],
-  [164.81,220,261.63,329.63]
+ let ctx=null,master=null,delay=null,feedback=null,step=0,timer=null,playing=false;
+ // Original cinematic, slow 6/8-inspired arrangement
+ const chords=[
+  [146.83,174.61,220,261.63], // Dm
+  [116.54,146.83,174.61,233.08], // Bb
+  [130.81,164.81,196,261.63], // F
+  [130.81,164.81,196,246.94] // C
  ];
- const melody=[523.25,493.88,440,392,440,523.25,587.33,523.25,440,392,349.23,392];
- function voice(freq,when,duration,volume,wave="sine",cutoff=2400){
-  const osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),gain=ctx.createGain();
-  osc.type=wave;osc.frequency.setValueAtTime(freq,when);
+ const lead=[440,392,349.23,392,440,523.25,493.88,440,392,349.23,329.63,349.23,392,440,392,349.23];
+ function setup(){
+  ctx=new(window.AudioContext||window.webkitAudioContext)();
+  master=ctx.createGain();master.gain.value=.72;
+  const low=ctx.createBiquadFilter();low.type="lowpass";low.frequency.value=5200;low.Q.value=.35;
+  delay=ctx.createDelay(1);delay.delayTime.value=.38;
+  feedback=ctx.createGain();feedback.gain.value=.19;
+  const wet=ctx.createGain();wet.gain.value=.17;
+  master.connect(low);low.connect(ctx.destination);
+  low.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(wet);wet.connect(ctx.destination);
+ }
+ function tone(freq,when,duration,volume,type="sine",cutoff=1800,detune=0){
+  const osc=ctx.createOscillator(),filter=ctx.createBiquadFilter(),amp=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);osc.detune.setValueAtTime(detune,when);
   filter.type="lowpass";filter.frequency.setValueAtTime(cutoff,when);
-  gain.gain.setValueAtTime(.0001,when);
-  gain.gain.exponentialRampToValueAtTime(volume,when+.18);
-  gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
-  osc.connect(filter);filter.connect(gain);gain.connect(ctx.destination);
-  osc.start(when);osc.stop(when+duration+.05);
+  amp.gain.setValueAtTime(.0001,when);
+  amp.gain.linearRampToValueAtTime(volume,when+.035);
+  amp.gain.exponentialRampToValueAtTime(Math.max(.0001,volume*.48),when+Math.min(.22,duration*.35));
+  amp.gain.exponentialRampToValueAtTime(.0001,when+duration);
+  osc.connect(filter);filter.connect(amp);amp.connect(master);
+  osc.start(when);osc.stop(when+duration+.04);
  }
  function playStep(){
   if(!playing||!ctx)return;
-  const now=ctx.currentTime,chord=progression[Math.floor(step/4)%progression.length];
-  // Warm, cinematic string-like chord bed
-  chord.forEach((n,i)=>{
-   voice(n,now,2.25,i===0?.018:.011,"triangle",900);
-   voice(n*2.003,now+.03,2.05,.004,"sine",1500);
-  });
-  // Soft piano-like arpeggio
-  [0,2,1,3].forEach((v,i)=>voice(chord[v]*2,now+i*.22,1.05,.018,"sine",3200));
-  // A restrained, floating top-line
-  const note=melody[step%melody.length];
-  voice(note,now+.12,1.65,.022,"sine",2100);
-  voice(note*2,now+.14,1.1,.003,"sine",3000);
-  // Gentle low cinematic pulse
-  if(step%2===0)voice(chord[0]/2,now,1.8,.026,"triangle",500);
+  const now=ctx.currentTime,bar=Math.floor(step/6)%chords.length,chord=chords[bar],beat=step%6;
+  // Velvet-like sustained harmony with gentle detuning
+  if(beat===0){
+   chord.forEach((n,i)=>{
+    tone(n,now,3.15,i===0?.013:.009,"triangle",720,-5);
+    tone(n*2,now+.025,2.8,.0035,"sine",1300,4);
+   });
+   tone(chord[0]/2,now,2.8,.018,"sine",260);
+  }
+  // Delicate, felt-piano-like broken chord
+  const pattern=[0,2,1,3,2,1],note=chord[pattern[beat]]*2;
+  tone(note,now,.92,.021,"sine",2400);
+  tone(note*2,now+.008,.55,.0028,"triangle",3300);
+  // A lyrical, restrained high melody
+  const top=lead[step%lead.length];
+  if(beat===0||beat===3)tone(top,now+.08,1.55,.014,"sine",1700);
+  // Soft low pulse gives the arrangement a slow cinematic sway
+  if(beat===0||beat===3)tone(chord[0]/2,now,.72,.012,"triangle",190);
   step++;
  }
  async function toggle(){
   if(!playing){
    try{
-    if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+    if(!ctx)setup();
     await ctx.resume();playing=true;
     button.setAttribute("aria-pressed","true");
     button.setAttribute("aria-label","Mute NOUHAI original music");
-    playStep();timer=setInterval(playStep,1450);
+    playStep();timer=setInterval(playStep,570);
    }catch(e){playing=false;button.setAttribute("aria-pressed","false");}
   }else{
    playing=false;clearInterval(timer);timer=null;
@@ -485,6 +501,7 @@ displayProducts();
   }
  }
  button.addEventListener("click",toggle);
-})();</script>
+})();
+</script>
 </body>
 </html>
