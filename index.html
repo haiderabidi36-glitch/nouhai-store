@@ -61,6 +61,16 @@ footer p{font-size:11px;margin-top:15px}
 .total{display:flex;justify-content:space-between;border-top:1px solid #aaa;padding-top:20px;font-weight:bold}
 .checkout{width:100%;padding:16px;background:#090909;color:white;border:0;margin-top:20px;letter-spacing:2px;cursor:pointer}
 .note{font-size:11px;color:#777;margin-top:12px;line-height:1.6}
+.checkout-form{display:none;margin-top:20px;padding:18px;background:#fff;border:1px solid #ddd}
+.checkout-form.open{display:block}
+.checkout-form h3{font-size:15px;letter-spacing:1px;margin-bottom:14px}
+.checkout-form input,.checkout-form textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;background:#fff;font:13px Arial}
+.checkout-form textarea{min-height:70px;resize:vertical}
+.checkout-form label{display:block;font-size:10px;letter-spacing:1px;color:#555}
+.checkout-submit{width:100%;padding:14px;background:#c5a46a;color:#090909;border:0;font-weight:bold;cursor:pointer}
+.checkout-submit:disabled{opacity:.6;cursor:wait}
+.checkout-message{font-size:12px;line-height:1.6;margin-top:12px;color:#356b43}
+
 @media(max-width:800px){
 #product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .product img{height:300px}
@@ -159,8 +169,20 @@ nav a{font-size:9px}
 <div class="drawer-head"><h2>YOUR BAG</h2><button class="close" onclick="closeCart()">×</button></div>
 <div id="cart-items"></div>
 <div class="total"><span>TOTAL</span><span id="cart-total">0.00 TND</span></div>
-<button class="checkout" onclick="checkout()">CONTINUE</button>
-<p class="note">Your order details will be prepared for confirmation. No payment is processed on this demo store.</p>
+<button class="checkout" id="continue-button" onclick="checkout()">CONTINUE</button>
+<div class="checkout-form" id="checkout-form">
+<h3>DELIVERY DETAILS</h3>
+<form id="order-form" onsubmit="submitOrder(event)">
+<label>FULL NAME</label><input id="customer-name" autocomplete="name" required>
+<label>PHONE NUMBER</label><input id="customer-phone" type="tel" autocomplete="tel" required>
+<label>EMAIL</label><input id="customer-email" type="email" autocomplete="email" required>
+<label>ADDRESS</label><textarea id="customer-address" autocomplete="street-address" required></textarea>
+<label>CITY</label><input id="customer-city" autocomplete="address-level2" required>
+<p class="note">Payment method: Cash on Delivery. You will pay when your order is delivered.</p>
+<button class="checkout-submit" id="submit-order" type="submit">CONFIRM ORDER</button>
+<p class="checkout-message" id="checkout-message" role="status"></p>
+</form>
+</div>
 </aside>
 
 <script>
@@ -296,7 +318,62 @@ if(!cart.length){
 alert("Your bag is empty.");
 return;
 }
-alert("Shopping bag ready. Online order confirmation and payment are not connected yet.");
+document.getElementById("checkout-form").classList.add("open");
+document.getElementById("continue-button").style.display="none";
+document.getElementById("checkout-form").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+async function submitOrder(event){
+event.preventDefault();
+if(!cart.length){
+document.getElementById("checkout-message").textContent="Your bag is empty.";
+return;
+}
+const submit=document.getElementById("submit-order");
+const message=document.getElementById("checkout-message");
+submit.disabled=true;
+submit.textContent="SENDING ORDER...";
+message.style.color="#777";
+message.textContent="Please wait...";
+const total=cart.reduce((sum,item)=>sum+Number(item.price||0)*Number(item.qty||0),0);
+const order={
+customer_name:document.getElementById("customer-name").value.trim(),
+customer_phone:document.getElementById("customer-phone").value.trim(),
+customer_email:document.getElementById("customer-email").value.trim(),
+customer_address:document.getElementById("customer-address").value.trim(),
+customer_city:document.getElementById("customer-city").value.trim(),
+items:cart.map(item=>({
+product_id:item.id,
+name:item.name,
+price:Number(item.price||0),
+size:item.size||null,
+color:item.color||null,
+quantity:Number(item.qty||1)
+})),
+total:total,
+payment_method:"Cash on Delivery",
+status:"pending"
+};
+try{
+const {error}=await shopDB.from("orders").insert([order]);
+if(error)throw error;
+cart=[];
+localStorage.setItem("nouhai_bag","[]");
+renderCart();
+document.getElementById("checkout-form").classList.remove("open");
+document.getElementById("continue-button").style.display="block";
+document.getElementById("continue-button").textContent="ORDER SENT";
+message.style.color="#356b43";
+message.textContent="Your order has been received successfully. We will contact you to confirm delivery.";
+document.getElementById("order-form").reset();
+}catch(error){
+console.error("Order submission failed:",error);
+message.style.color="#a22";
+message.textContent="Could not submit your order: "+(error.message||"Please try again.");
+}finally{
+submit.disabled=false;
+submit.textContent="CONFIRM ORDER";
+}
 }
 displayProducts();
 </script>
