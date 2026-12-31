@@ -4,8 +4,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=4">
-<link rel="shortcut icon" href="favicon.svg?v=4">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg?v=5">
+<link rel="shortcut icon" type="image/svg+xml" href="./favicon.svg?v=5">
+<link rel="apple-touch-icon" href="./favicon.svg?v=5">
 <title>NOUHAI — Modern Essentials</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -320,6 +321,7 @@ if(!p)return;
 const existing=cart.find(x=>x.id===id);
 if(existing)existing.qty++;
 else cart.push({...p,qty:1});
+localStorage.setItem("nouhai_bag",JSON.stringify(cart));
 renderCart();
 }
 
@@ -338,6 +340,7 @@ renderCart();
 }
 
 function renderCart(){
+localStorage.setItem("nouhai_bag",JSON.stringify(cart));
 document.getElementById("cart-count").textContent=cart.reduce((s,x)=>s+x.qty,0);
 document.getElementById("cart-total").textContent=cart.reduce((s,x)=>s+Number(x.price||0)*x.qty,0).toFixed(2)+" TND";
 const box=document.getElementById("cart-items");
@@ -500,6 +503,7 @@ submit.disabled=false;
 submit.textContent="CONFIRM ORDER";
 }
 }
+renderCart();
 displayProducts();
 </script>
 
