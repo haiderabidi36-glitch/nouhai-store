@@ -311,11 +311,12 @@ box.appendChild(row);
 }
 
 function openCart(){
-  document.getElementById("order-success").style.display="none";
-  document.getElementById("bag-content").style.display="block";
-  document.querySelector(".drawer-head h2").textContent="YOUR BAG";
+  const orderConfirmed=sessionStorage.getItem("nouhai_order_confirmed")==="yes";
+  document.getElementById("order-success").style.display=orderConfirmed?"block":"none";
+  document.getElementById("bag-content").style.display=orderConfirmed?"none":"block";
+  document.querySelector(".drawer-head h2").textContent=orderConfirmed?"ORDER CONFIRMED":"YOUR BAG";
   document.getElementById("checkout-form").classList.remove("open");
-  document.getElementById("continue-button").style.display="block";
+  document.getElementById("continue-button").style.display=orderConfirmed?"none":"block";
   document.getElementById("continue-button").textContent="CONTINUE";
   renderCart();
   document.getElementById("drawer").classList.add("open");
@@ -371,6 +372,7 @@ const {error}=await shopDB.from("orders").insert([order]);
 if(error)throw error;
 cart=[];
 localStorage.setItem("nouhai_bag","[]");
+sessionStorage.setItem("nouhai_order_confirmed","yes");
 renderCart();
 document.getElementById("checkout-form").classList.remove("open");
 document.getElementById("bag-content").style.display="none";
