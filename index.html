@@ -122,6 +122,12 @@ nav a{font-size:9px}
 .categories a:hover::after {
   width: 100%;
 }
+
+.youtube-music{position:fixed;right:18px;bottom:18px;z-index:30;width:260px;background:#090909;border:1px solid #c5a46a;box-shadow:0 5px 24px #0004}
+.youtube-music-label{padding:9px 12px;color:#e1c28a;font-size:10px;letter-spacing:2px}
+.youtube-music iframe{display:block;width:100%;height:146px;border:0}
+@media(max-width:520px){.youtube-music{right:10px;bottom:10px;width:190px}.youtube-music iframe{height:107px}.youtube-music-label{padding:7px 9px;font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -164,6 +170,18 @@ nav a{font-size:9px}
 <p>NOUHAI is built around modern essentials, clean design and everyday style. Simple pieces. Strong identity. A new way to express yourself.</p>
 </section>
 </main>
+
+
+<div class="youtube-music" aria-label="NOUHAI music player">
+  <div class="youtube-music-label">NOUHAI SOUND</div>
+  <iframe
+    src="https://www.youtube-nocookie.com/embed/o_1aF54DO60?controls=1&autoplay=0&rel=0"
+    title="NOUHAI music player"
+    allow="encrypted-media; picture-in-picture"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allowfullscreen>
+  </iframe>
+</div>
 
 <footer>
 <strong>NOUHAI</strong>
