@@ -70,6 +70,9 @@ footer p{font-size:11px;margin-top:15px}
 .checkout-submit{width:100%;padding:14px;background:#c5a46a;color:#090909;border:0;font-weight:bold;cursor:pointer}
 .checkout-submit:disabled{opacity:.6;cursor:wait}
 .checkout-message{font-size:12px;line-height:1.6;margin-top:12px;color:#356b43}
+.order-success{display:none;text-align:center;padding:65px 12px 35px}
+.order-success h2{font-size:23px;letter-spacing:2px;margin-bottom:16px;color:#090909}
+.order-success p{font-size:14px;line-height:1.8;color:#777}
 
 @media(max-width:800px){
 #product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -167,9 +170,12 @@ nav a{font-size:9px}
 <div class="overlay" id="overlay" onclick="closeCart()"></div>
 <aside class="drawer" id="drawer">
 <div class="drawer-head"><h2>YOUR BAG</h2><button class="close" onclick="closeCart()">×</button></div>
+<div id="order-success" class="order-success"><h2>THANK YOU FOR TRUSTING US</h2><p>We will call you soon.</p></div>
+<div id="bag-content">
 <div id="cart-items"></div>
 <div class="total"><span>TOTAL</span><span id="cart-total">0.00 TND</span></div>
 <button class="checkout" id="continue-button" onclick="checkout()">CONTINUE</button>
+</div>
 <div class="checkout-form" id="checkout-form">
 <h3>DELIVERY DETAILS</h3>
 <form id="order-form" onsubmit="submitOrder(event)">
@@ -305,6 +311,12 @@ box.appendChild(row);
 }
 
 function openCart(){
+  document.getElementById("order-success").style.display="none";
+  document.getElementById("bag-content").style.display="block";
+  document.querySelector(".drawer-head h2").textContent="YOUR BAG";
+  document.getElementById("checkout-form").classList.remove("open");
+  document.getElementById("continue-button").style.display="block";
+  document.getElementById("continue-button").textContent="CONTINUE";
   renderCart();
   document.getElementById("drawer").classList.add("open");
   document.getElementById("overlay").classList.add("open");
@@ -361,10 +373,10 @@ cart=[];
 localStorage.setItem("nouhai_bag","[]");
 renderCart();
 document.getElementById("checkout-form").classList.remove("open");
-document.getElementById("continue-button").style.display="block";
-document.getElementById("continue-button").textContent="ORDER SENT";
-message.style.color="#356b43";
-message.textContent="Your order has been received successfully. We will contact you to confirm delivery.";
+document.getElementById("bag-content").style.display="none";
+document.getElementById("continue-button").style.display="none";
+document.querySelector(".drawer-head h2").textContent="ORDER CONFIRMED";
+document.getElementById("order-success").style.display="block";
 document.getElementById("order-form").reset();
 }catch(error){
 console.error("Order submission failed:",error);
