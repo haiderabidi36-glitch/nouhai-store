@@ -480,6 +480,7 @@ function updateHeaderBagCount(){
   }
 }
 window.addEventListener("storage",updateHeaderBagCount);
+window.addEventListener("pageshow",updateHeaderBagCount);
 updateHeaderBagCount();
 
 function addToBag(){
@@ -550,7 +551,11 @@ function addToBag(){
     "nouhai_bag",
     JSON.stringify(bag)
   );
-  updateHeaderBagCount();
+
+  // Update the header badge immediately using the exact saved quantities.
+  const headerBadge = document.getElementById("header-bag-count");
+  const totalBagQuantity = bag.reduce((sum, item) => sum + Math.max(0, Number(item.qty) || 0), 0);
+  if(headerBadge) headerBadge.textContent = String(totalBagQuantity);
 
   showMessage("Added to your bag successfully.");
 
