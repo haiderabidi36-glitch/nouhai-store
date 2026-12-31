@@ -125,6 +125,14 @@ nav a{font-size:9px}
 
 .nouhai-audio{position:fixed;right:22px;bottom:22px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #c5a46a;background:#090909;color:#e1c28a;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 18px #0003;transition:.25s;font-size:19px}.nouhai-audio:hover{background:#c5a46a;color:#090909;transform:translateY(-2px)}@media(max-width:520px){.nouhai-audio{right:14px;bottom:14px;width:42px;height:42px}}
 
+
+/* Centered featured music player */
+.nouhai-music{max-width:760px;margin:54px auto;padding:34px 22px;text-align:center;border-top:1px solid #c5a46a33;border-bottom:1px solid #c5a46a33}
+.nouhai-music small{display:block;color:#b99760;letter-spacing:3px;font-size:10px;margin-bottom:12px}
+.nouhai-music h2{font-size:22px;letter-spacing:3px;font-weight:500;margin:0 0 20px;color:inherit}
+.nouhai-music .music-frame{width:min(100%,560px);aspect-ratio:16/9;margin:auto;overflow:hidden;background:#080808;border:1px solid #c5a46a55}
+.nouhai-music iframe{width:100%;height:100%;border:0;display:block}
+@media(max-width:600px){.nouhai-music{margin:34px 16px;padding:26px 12px}.nouhai-music h2{font-size:18px}}
 </style>
 </head>
 <body>
@@ -153,6 +161,12 @@ nav a{font-size:9px}
 <a href="#collection">ACCESSORIES</a>
 </div>
 
+<section class="nouhai-music" id="nouhai-music">
+<small>THE NOUHAI SOUND</small>
+<h2>NOW PLAYING</h2>
+<div class="music-frame"><iframe src="https://www.youtube-nocookie.com/embed/NAzaaMUHfx0?rel=0" title="NOUHAI featured music" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+</section>
+
 <section class="collection" id="collection">
 <div class="section-top">
 <div><small>THE NOUHAI EDIT</small><h2>NEW COLLECTION</h2></div>
@@ -169,7 +183,7 @@ nav a{font-size:9px}
 </main>
 
 
-<a class="nouhai-audio" id="nouhai-audio" href="https://www.youtube.com/watch?v=NAzaaMUHfx0" target="_blank" rel="noopener noreferrer" aria-label="Listen to the selected song on YouTube" title="Listen on YouTube"><span aria-hidden="true">♫</span></a>
+
 
 <footer>
 <strong>NOUHAI</strong>
