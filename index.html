@@ -252,6 +252,8 @@ grid.appendChild(card);
 }
 
 function addToCart(id){
+sessionStorage.removeItem("nouhai_order_confirmed");
+sessionStorage.removeItem("nouhai_order_details");
 const p=products.find(x=>x.id===id);
 if(!p)return;
 const existing=cart.find(x=>x.id===id);
@@ -335,7 +337,8 @@ document.getElementById("order-summary").innerHTML=
 }
 
 function openCart(){
-  const orderConfirmed=sessionStorage.getItem("nouhai_order_confirmed")==="yes";
+  const orderConfirmed=sessionStorage.getItem("nouhai_order_confirmed")==="yes" && cart.length===0;
+  if(cart.length>0){sessionStorage.removeItem("nouhai_order_confirmed");sessionStorage.removeItem("nouhai_order_details");}
   if(orderConfirmed){try{showOrderSummary(JSON.parse(sessionStorage.getItem("nouhai_order_details")||"null"));}catch(e){}}
   document.getElementById("order-success").style.display=orderConfirmed?"block":"none";
   document.getElementById("bag-content").style.display=orderConfirmed?"none":"block";
