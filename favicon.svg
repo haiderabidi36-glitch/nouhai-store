@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<rect width="128" height="128" rx="28" fill="#080808"/>
-<circle cx="64" cy="64" r="56" fill="none" stroke="#c5a46a" stroke-width="3"/>
-<path d="M43 35l7-13 14 12 14-12 7 13" fill="none" stroke="#e1c28a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M37 91V43h12l30 31V43h12v48H79L49 60v31z" fill="#e1c28a"/>
-<path d="M45 101h38" stroke="#c5a46a" stroke-width="3" stroke-linecap="round"/>
+<rect width="128" height="128" rx="18" fill="#080808"/>
+<rect x="4" y="4" width="120" height="120" rx="15" fill="none" stroke="#c5a46a" stroke-width="1.5"/>
+<text x="64" y="66" text-anchor="middle" fill="#e1c28a" font-family="Georgia, 'Times New Roman', serif" font-size="23" font-weight="bold" letter-spacing="1.2">NOUHAI</text>
+<path d="M25 78H103" stroke="#c5a46a" stroke-width="1.5"/>
+<text x="64" y="94" text-anchor="middle" fill="#e1c28a" font-family="Arial, sans-serif" font-size="8" letter-spacing="4">STORE</text>
 </svg>
