@@ -480,6 +480,7 @@ function addToBag(){
 
   }
 
+  sessionStorage.removeItem("nouhai_order_confirmed");
   localStorage.setItem(
     "nouhai_bag",
     JSON.stringify(bag)
