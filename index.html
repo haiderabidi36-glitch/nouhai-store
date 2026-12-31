@@ -249,8 +249,6 @@ nav a{font-size:9px}
 <label>FULL NAME</label><input id="customer-name" autocomplete="name" required>
 <label>PHONE NUMBER</label><input id="customer-phone" type="tel" autocomplete="tel" required>
 <label>EMAIL</label><input id="customer-email" type="email" autocomplete="email" required>
-<label>ADDRESS</label><textarea id="customer-address" autocomplete="street-address" required></textarea>
-<label>CITY</label><input id="customer-city" autocomplete="address-level2" required>
 <p class="note">Payment method: Cash on Delivery. You will pay when your order is delivered.</p>
 <button class="checkout-submit" id="submit-order" type="submit">CONFIRM ORDER</button>
 <p class="checkout-message" id="checkout-message" role="status"></p>
@@ -458,8 +456,8 @@ const order={
 customer_name:document.getElementById("customer-name").value.trim(),
 customer_phone:document.getElementById("customer-phone").value.trim(),
 customer_email:document.getElementById("customer-email").value.trim(),
-customer_address:document.getElementById("customer-address").value.trim(),
-customer_city:document.getElementById("customer-city").value.trim(),
+customer_address:"",
+customer_city:"",
 items:cart.map(item=>({
 product_id:item.id,
 name:item.name,
