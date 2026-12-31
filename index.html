@@ -503,6 +503,24 @@ submit.disabled=false;
 submit.textContent="CONFIRM ORDER";
 }
 }
+// Keep the homepage BAG badge synchronized with changes made on the product page.
+function syncBagFromStorage(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("nouhai_bag")||"[]");
+    cart=Array.isArray(saved)?saved:[];
+  }catch(error){
+    cart=[];
+  }
+  renderCart();
+}
+window.addEventListener("storage",function(event){
+  if(event.key==="nouhai_bag"||event.key===null)syncBagFromStorage();
+});
+window.addEventListener("pageshow",syncBagFromStorage);
+window.addEventListener("focus",syncBagFromStorage);
+document.addEventListener("visibilitychange",function(){
+  if(!document.hidden)syncBagFromStorage();
+});
 renderCart();
 displayProducts();
 </script>
