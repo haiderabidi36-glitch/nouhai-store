@@ -194,15 +194,7 @@ button{
   }
 }
 
-.music-widget{position:fixed;right:22px;bottom:22px;z-index:30}
-.music-widget summary{list-style:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#090909;color:#e1c28a;border:1px solid #c5a46a;box-shadow:0 4px 18px #0003;cursor:pointer;font-size:25px;transition:.25s}
-.music-widget summary::-webkit-details-marker{display:none}
-.music-widget summary:hover{transform:translateY(-2px);background:#c5a46a;color:#090909}
-.music-panel{position:absolute;right:0;bottom:58px;width:250px;padding:10px;background:#090909;border:1px solid #c5a46a;box-shadow:0 8px 28px #0003}
-.music-heading{display:flex;justify-content:space-between;gap:8px;padding:2px 2px 9px;color:#e1c28a;font-size:9px;letter-spacing:1.5px}
-.music-heading span+span{color:#888}
-.music-panel iframe{display:block;width:100%;height:141px;border:0}
-@media(max-width:520px){.music-widget{right:14px;bottom:14px}.music-widget summary{width:42px;height:42px;font-size:23px}.music-panel{width:220px;bottom:52px}.music-panel iframe{height:124px}}.youtube-music-label{padding:7px 9px;font-size:9px}}
+.nouhai-audio{position:fixed;right:22px;bottom:22px;z-index:50;width:44px;height:44px;border-radius:50%;border:1px solid #c5a46a;background:#090909;color:#e1c28a;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 18px #0003;transition:.25s;font-size:19px}.nouhai-audio:hover{background:#c5a46a;color:#090909;transform:translateY(-2px)}.nouhai-audio .audio-state{position:absolute;right:9px;top:8px;width:17px;height:2px;background:#e1c28a;transform:rotate(-45deg);transform-origin:center;box-shadow:0 0 0 1px #090909}.nouhai-audio[aria-pressed="true"] .audio-state{display:none}@media(max-width:520px){.nouhai-audio{right:14px;bottom:14px;width:42px;height:42px}}
 
 </style>
 </head>
@@ -215,13 +207,7 @@ button{
 </header>
 
 
-<details class="music-widget">
-  <summary aria-label="Open music player" title="NOUHAI Music"><span>♫</span></summary>
-  <div class="music-panel">
-    <div class="music-heading"><span>NOUHAI SOUND</span><span>YOUTUBE</span></div>
-    <iframe src="https://www.youtube-nocookie.com/embed/o_1aF54DO60?controls=1&autoplay=0&rel=0" title="NOUHAI music player" allow="encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-  </div>
-</details>
+<button class="nouhai-audio" id="nouhai-audio" type="button" aria-label="Play NOUHAI original music" aria-pressed="false" title="Play / mute music"><span aria-hidden="true">♫</span><i class="audio-state" aria-hidden="true"></i></button>
 
 <main>
 
@@ -517,5 +503,46 @@ loadProduct();
 })();
 </script>
 
+<script>
+(()=> {
+ const button=document.getElementById("nouhai-audio");
+ if(!button)return;
+ let ctx=null, timer=null, step=0, playing=false;
+ const notes=[220,261.63,329.63,392,329.63,293.66,261.63,196];
+ function tone(freq,when,duration,volume,type="sine"){
+  const osc=ctx.createOscillator(), gain=ctx.createGain();
+  osc.type=type;osc.frequency.setValueAtTime(freq,when);
+  gain.gain.setValueAtTime(0,when);
+  gain.gain.linearRampToValueAtTime(volume,when+.12);
+  gain.gain.exponentialRampToValueAtTime(.001,when+duration);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(when);osc.stop(when+duration+.03);
+ }
+ function playStep(){
+  if(!playing||!ctx)return;
+  const now=ctx.currentTime, n=notes[step%notes.length];
+  tone(n,now,1.25,.045);
+  tone(n*1.5,now+.02,1.05,.012);
+  if(step%4===0){tone(n/2,now,.95,.025);tone(n*1.25,now+.04,.8,.009);}
+  step++;
+ }
+ async function toggle(){
+  if(!playing){
+   try{
+    if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+    await ctx.resume();playing=true;button.setAttribute("aria-pressed","true");
+    button.setAttribute("aria-label","Mute NOUHAI original music");
+    playStep();timer=setInterval(playStep,850);
+   }catch(e){playing=false;button.setAttribute("aria-pressed","false");}
+  }else{
+   playing=false;clearInterval(timer);timer=null;
+   if(ctx)await ctx.suspend();
+   button.setAttribute("aria-pressed","false");
+   button.setAttribute("aria-label","Play NOUHAI original music");
+  }
+ }
+ button.addEventListener("click",toggle);
+})();
+</script>
 </body>
 </html>
