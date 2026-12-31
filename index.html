@@ -368,9 +368,22 @@ document.getElementById("order-summary").innerHTML=
 '<div style="margin-top:10px;color:#777">Payment: Cash on Delivery</div>';
 }
 
+let orderResetTimer=null;
+function resetOrderConfirmation(){
+  if(orderResetTimer){clearTimeout(orderResetTimer);orderResetTimer=null;}
+  sessionStorage.removeItem("nouhai_order_confirmed");
+  sessionStorage.removeItem("nouhai_order_details");
+  document.getElementById("order-success").style.display="none";
+  document.getElementById("bag-content").style.display="block";
+  document.querySelector(".drawer-head h2").textContent="YOUR BAG";
+  document.getElementById("checkout-form").classList.remove("open");
+  document.getElementById("continue-button").style.display="block";
+  document.getElementById("continue-button").textContent="CONTINUE";
+  renderCart();
+}
 function openCart(){
   const orderConfirmed=sessionStorage.getItem("nouhai_order_confirmed")==="yes" && cart.length===0;
-  if(cart.length>0){sessionStorage.removeItem("nouhai_order_confirmed");sessionStorage.removeItem("nouhai_order_details");}
+  if(cart.length>0){resetOrderConfirmation();}
   if(orderConfirmed){try{showOrderSummary(JSON.parse(sessionStorage.getItem("nouhai_order_details")||"null"));}catch(e){}}
   document.getElementById("order-success").style.display=orderConfirmed?"block":"none";
   document.getElementById("bag-content").style.display=orderConfirmed?"none":"block";
@@ -379,6 +392,7 @@ function openCart(){
   document.getElementById("continue-button").style.display=orderConfirmed?"none":"block";
   document.getElementById("continue-button").textContent="CONTINUE";
   renderCart();
+  if(orderConfirmed)document.getElementById("cart-count").textContent="1";
   document.getElementById("drawer").classList.add("open");
   document.getElementById("overlay").classList.add("open");
 }
@@ -437,12 +451,17 @@ sessionStorage.setItem("nouhai_order_confirmed","yes");
 sessionStorage.setItem("nouhai_order_details",JSON.stringify(confirmedOrder));
 showOrderSummary(confirmedOrder);
 renderCart();
+document.getElementById("cart-count").textContent="1";
 document.getElementById("checkout-form").classList.remove("open");
 document.getElementById("bag-content").style.display="none";
 document.getElementById("continue-button").style.display="none";
 document.querySelector(".drawer-head h2").textContent="ORDER CONFIRMED";
 document.getElementById("order-success").style.display="block";
 document.getElementById("order-form").reset();
+if(orderResetTimer)clearTimeout(orderResetTimer);
+orderResetTimer=setTimeout(()=>{
+  resetOrderConfirmation();
+},8000);
 }catch(error){
 console.error("Order submission failed:",error);
 message.style.color="#a22";
