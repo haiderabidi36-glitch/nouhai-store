@@ -73,6 +73,10 @@ footer p{font-size:11px;margin-top:15px}
 .order-success{display:none;text-align:center;padding:65px 12px 35px}
 .order-success h2{font-size:23px;letter-spacing:2px;margin-bottom:16px;color:#090909}
 .order-success p{font-size:14px;line-height:1.8;color:#777}
+.order-summary{margin:22px auto 0;text-align:left;border-top:1px solid #ddd;padding-top:18px;max-width:420px;font-size:12px;line-height:1.8;color:#333}
+.order-summary h3{font-size:12px;letter-spacing:1px;margin:14px 0 7px}
+.order-summary .summary-row{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid #eee}
+.order-summary .summary-total{font-weight:bold;border-top:1px solid #aaa;margin-top:8px;padding-top:10px}
 
 @media(max-width:800px){
 #product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -170,7 +174,7 @@ nav a{font-size:9px}
 <div class="overlay" id="overlay" onclick="closeCart()"></div>
 <aside class="drawer" id="drawer">
 <div class="drawer-head"><h2>YOUR BAG</h2><button class="close" onclick="closeCart()">×</button></div>
-<div id="order-success" class="order-success"><h2>THANK YOU FOR TRUSTING US</h2><p>We will call you soon.</p></div>
+<div id="order-success" class="order-success"><h2>THANK YOU FOR TRUSTING US</h2><p>We will call you soon.</p><div id="order-summary" class="order-summary"></div></div>
 <div id="bag-content">
 <div id="cart-items"></div>
 <div class="total"><span>TOTAL</span><span id="cart-total">0.00 TND</span></div>
@@ -310,8 +314,29 @@ box.appendChild(row);
 });
 }
 
+function escapeOrderText(value){
+return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+function showOrderSummary(order){
+if(!order)return;
+const rows=(order.items||[]).map(item=>{
+const details=[item.size,item.color].filter(Boolean).join(" / ");
+return '<div class="summary-row"><span>'+escapeOrderText(item.name)+' × '+Number(item.quantity||1)+(details?' <small>('+escapeOrderText(details)+')</small>':'')+'</span><strong>'+((Number(item.price||0)*Number(item.quantity||1)).toFixed(2))+' TND</strong></div>';
+}).join("");
+document.getElementById("order-summary").innerHTML=
+'<h3>CUSTOMER DETAILS</h3>'+
+'<div>'+escapeOrderText(order.customer_name)+'</div>'+
+'<div>'+escapeOrderText(order.customer_phone)+'</div>'+
+'<div>'+escapeOrderText(order.customer_email)+'</div>'+
+'<div>'+escapeOrderText(order.customer_address)+', '+escapeOrderText(order.customer_city)+'</div>'+
+'<h3>ORDER DETAILS</h3>'+rows+
+'<div class="summary-row summary-total"><span>TOTAL</span><strong>'+Number(order.total||0).toFixed(2)+' TND</strong></div>'+
+'<div style="margin-top:10px;color:#777">Payment: Cash on Delivery</div>';
+}
+
 function openCart(){
   const orderConfirmed=sessionStorage.getItem("nouhai_order_confirmed")==="yes";
+  if(orderConfirmed){try{showOrderSummary(JSON.parse(sessionStorage.getItem("nouhai_order_details")||"null"));}catch(e){}}
   document.getElementById("order-success").style.display=orderConfirmed?"block":"none";
   document.getElementById("bag-content").style.display=orderConfirmed?"none":"block";
   document.querySelector(".drawer-head h2").textContent=orderConfirmed?"ORDER CONFIRMED":"YOUR BAG";
@@ -370,9 +395,12 @@ status:"pending"
 try{
 const {error}=await shopDB.from("orders").insert([order]);
 if(error)throw error;
+const confirmedOrder={...order};
 cart=[];
 localStorage.setItem("nouhai_bag","[]");
 sessionStorage.setItem("nouhai_order_confirmed","yes");
+sessionStorage.setItem("nouhai_order_details",JSON.stringify(confirmedOrder));
+showOrderSummary(confirmedOrder);
 renderCart();
 document.getElementById("checkout-form").classList.remove("open");
 document.getElementById("bag-content").style.display="none";
